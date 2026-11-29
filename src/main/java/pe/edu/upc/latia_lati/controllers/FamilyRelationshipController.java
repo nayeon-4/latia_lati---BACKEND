@@ -32,7 +32,7 @@ public class FamilyRelationshipController {
     }
 
     // HU47: Listar relaciones familiares
-    @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE', 'USER')")
     @GetMapping
     public ResponseEntity<List<FamilyRelationshipDTO>> listar() {
 
@@ -46,7 +46,7 @@ public class FamilyRelationshipController {
     }
 
     // HU46: Crear relación familiar
-    @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PACIENTE', 'USER')")
     @PostMapping
     public ResponseEntity<FamilyRelationshipDTO> registrar(
             @Valid @RequestBody FamilyRelationshipDTO dto) {
@@ -83,7 +83,7 @@ public class FamilyRelationshipController {
     }
 
     // HU48: Encontrar relación familiar por Id
-    @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE', 'USER')")
     @GetMapping("/{id}")
     public ResponseEntity<FamilyRelationshipDTO> buscarPorId(
             @PathVariable Long id) {
@@ -98,7 +98,7 @@ public class FamilyRelationshipController {
     }
 
     // HU49: Actualizar relación familiar por Id
-    @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PACIENTE', 'USER')")
     @PutMapping("/{id}")
     public ResponseEntity<FamilyRelationshipDTO> actualizar(
             @PathVariable Long id,
@@ -139,7 +139,7 @@ public class FamilyRelationshipController {
     }
 
     // HU50: Borrar relación familiar por Id
-    @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PACIENTE', 'USER')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(
             @PathVariable Long id) {
@@ -157,7 +157,7 @@ public class FamilyRelationshipController {
     }
 
     // HU73: Relaciones familiares de un perfil de salud (se mantiene la ruta original)
-    @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE', 'USER')")
     @GetMapping("/perfil/{healthProfileId}")
     public ResponseEntity<List<FamilyRelationshipDTO>> listarPorPerfilDeSalud(
             @PathVariable Long healthProfileId) {
@@ -171,7 +171,7 @@ public class FamilyRelationshipController {
     }
 
     // Reporte con gráfico: cantidad de relaciones familiares por tipo de parentesco
-    @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE', 'USER')")
     @GetMapping("/reporte/tipos")
     public ResponseEntity<List<CountFamilyRelationshipsByTypeDTO>> cantidadPorTipo() {
 
@@ -189,7 +189,7 @@ public class FamilyRelationshipController {
     }
 
     // Reporte con gráfico: cantidad de familiares registrados por perfil de salud
-    @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE', 'USER')")
     @GetMapping("/reporte/perfiles")
     public ResponseEntity<List<CountFamilyRelationshipsByProfileDTO>> cantidadPorPerfil() {
 
