@@ -21,4 +21,11 @@ public interface IClinicalRecordRepository extends JpaRepository<ClinicalRecord,
             "GROUP BY mc.id_medical_condition, mc.name_medical_condition",
             nativeQuery = true)
     List<Object[]> getTotalClinicalRecordsByCondition();
+
+    @Query(value = "SELECT record_type, COUNT(*) " +
+            "FROM clinical_records " +
+            "GROUP BY record_type",
+            nativeQuery = true
+    )
+    List<Object[]> countByRecordType();
 }

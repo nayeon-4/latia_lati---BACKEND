@@ -50,4 +50,9 @@ public class ClinicalRecordServiceImplement implements IClinicalRecordService {
     public List<Object[]> cantidadPorCondicionMedica() {
         return crR.getTotalClinicalRecordsByCondition();
     }
+
+    @Override
+    public List<Object[]> conteoPorTipoDeHistoria() {
+        return crR.countByRecordType();
+    }
 }
