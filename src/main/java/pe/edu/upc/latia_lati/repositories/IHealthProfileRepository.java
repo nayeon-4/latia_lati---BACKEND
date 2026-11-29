@@ -14,7 +14,7 @@ import java.util.Optional;
 @Repository
 public interface IHealthProfileRepository extends JpaRepository<HealthProfile, Long> {
     Optional<HealthProfile> findByIdHealthProfileAndOwnerUser_IdUserAndActiveTrue(
-            Long profileId, Long ownerId);
+            Long idHealthProfile, Long ownerUserId);
 
     // Consulta simple: grupo sanguíneo dentro de los perfiles del dueño autenticado.
     List<HealthProfile> findByOwnerUser_IdUserAndBloodTypeOrderByIdHealthProfileAsc(

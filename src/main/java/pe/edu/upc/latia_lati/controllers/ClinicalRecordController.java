@@ -3,10 +3,12 @@ package pe.edu.upc.latia_lati.controllers;
 import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pe.edu.upc.latia_lati.dtos.ClinicalRecordDTO;
 import pe.edu.upc.latia_lati.dtos.CountClinicalRecordsByMedicalConditionDTO;
+import pe.edu.upc.latia_lati.dtos.CountRecordTypeDTO;
 import pe.edu.upc.latia_lati.entities.ClinicalRecord;
 import pe.edu.upc.latia_lati.entities.HealthProfile;
 import pe.edu.upc.latia_lati.entities.MedicalCondition;
@@ -35,6 +37,7 @@ public class ClinicalRecordController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN' , 'DOCTOR', 'PACIENTE')")
     public ResponseEntity<List<ClinicalRecordDTO>> listar() {
 
         List<ClinicalRecordDTO> lista = crS.list()
@@ -58,6 +61,7 @@ public class ClinicalRecordController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR')")
     public ResponseEntity<ClinicalRecordDTO> registrar(
             @Valid @RequestBody ClinicalRecordDTO dto) {
         HealthProfile hp = hpS.listId(dto.getIdHealthProfile())
@@ -94,6 +98,7 @@ public class ClinicalRecordController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN' , 'DOCTOR', 'PACIENTE')")
     public ResponseEntity<ClinicalRecordDTO> buscarPorId(
             @PathVariable Long id) {
 
@@ -109,6 +114,7 @@ public class ClinicalRecordController {
     }
 
     @PutMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR')")
     public ResponseEntity<ClinicalRecordDTO> actualizar(
             @Valid @RequestBody ClinicalRecordDTO dto) {
 
@@ -164,6 +170,7 @@ public class ClinicalRecordController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
 
         // 1. Verificar que el registro clínico exista
@@ -180,6 +187,7 @@ public class ClinicalRecordController {
     }
 
     @GetMapping("/tipo/{tipo}")
+    @PreAuthorize("hasAnyRole('ADMIN' , 'DOCTOR', 'PACIENTE')")
     public ResponseEntity<List<ClinicalRecordDTO>> buscarPorTipo(
             @PathVariable String tipo) {
 
@@ -192,6 +200,7 @@ public class ClinicalRecordController {
     }
 
     @GetMapping("/reporte/condiciones")
+    @PreAuthorize("hasRole('ADMIN') AND hasRole('DOCTOR')")
     public ResponseEntity<List<CountClinicalRecordsByMedicalConditionDTO>> cantidadPorCondicion() {
 
         List<CountClinicalRecordsByMedicalConditionDTO> lista = crS.cantidadPorCondicionMedica()
@@ -206,4 +215,23 @@ public class ClinicalRecordController {
 
         return ResponseEntity.ok(lista);
     }
+
+    @GetMapping("/reporte/cantidad-por-tipo")
+    @PreAuthorize("hasRole('ADMIN') AND hasRole('DOCTOR')")
+    public ResponseEntity<List<CountRecordTypeDTO>> conteoPorTipoDeHistoria() {
+
+        List<CountRecordTypeDTO> lista = crS.conteoPorTipoDeHistoria()
+                .stream()
+                .map(resultado -> {
+                    CountRecordTypeDTO dto = new CountRecordTypeDTO();
+                    dto.setRecordType((String) resultado[0]);
+                    dto.setCantidad(((Number) resultado[1]).intValue());
+                    return dto;
+                })
+                .toList();
+
+        return ResponseEntity.ok(lista);
+    }
+
+
 }

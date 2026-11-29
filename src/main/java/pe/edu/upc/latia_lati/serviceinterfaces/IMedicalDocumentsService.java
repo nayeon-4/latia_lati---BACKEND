@@ -15,7 +15,6 @@ public interface IMedicalDocumentsService {
     public Optional<MedicalDocuments> listId(Long id);
     public List<MedicalDocuments> buscarDocumentosPorFecha(LocalDate documentDate);
     public List<MedicalDocuments> buscarDocumentosPorUsuario(Long userId);
-
-    List<MedicalDocuments> findTimeline(Long profileId, LocalDate startDate, LocalDate endDate, String documentType);
-    List<MonthlyDocumentCountDTO> countByMonth(Long profileId, LocalDate startDate, LocalDate endDate, String documentType);
+    public List<MedicalDocuments> buscarLineaDeTiempo(Long profileId, LocalDate startDate, LocalDate endDate, String documentType);
+    public List<MonthlyDocumentCountDTO> contarPorMes(Long profileId, LocalDate startDate, LocalDate endDate, String documentType);
 }

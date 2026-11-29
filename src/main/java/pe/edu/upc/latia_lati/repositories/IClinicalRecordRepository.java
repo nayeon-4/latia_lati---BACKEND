@@ -12,6 +12,8 @@ import java.util.List;
 @Repository
 public interface IClinicalRecordRepository extends JpaRepository<ClinicalRecord, Long> {
     public List<ClinicalRecord> findByRecordType(String recordType);
+    List<ClinicalRecord> findByHealthProfile_IdHealthProfileOrderByEventDateDesc(Long profileId);
+
     @Query(value = "SELECT mc.name_medical_condition, COUNT(cr.id_clinical_record) " +
             "FROM medical_conditions mc " +
             "LEFT JOIN clinical_records cr " +
@@ -19,4 +21,11 @@ public interface IClinicalRecordRepository extends JpaRepository<ClinicalRecord,
             "GROUP BY mc.id_medical_condition, mc.name_medical_condition",
             nativeQuery = true)
     List<Object[]> getTotalClinicalRecordsByCondition();
+
+    @Query(value = "SELECT record_type, COUNT(*) " +
+            "FROM clinical_records " +
+            "GROUP BY record_type",
+            nativeQuery = true
+    )
+    List<Object[]> countByRecordType();
 }

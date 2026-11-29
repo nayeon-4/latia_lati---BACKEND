@@ -10,91 +10,160 @@ import pe.edu.upc.latia_lati.dtos.MonthlyDocumentCountDTO;
 import pe.edu.upc.latia_lati.entities.HealthProfile;
 import pe.edu.upc.latia_lati.entities.MedicalDocuments;
 import pe.edu.upc.latia_lati.exceptions.ResourceNotFoundException;
+import pe.edu.upc.latia_lati.serviceinterfaces.IHealthProfileService;
 import pe.edu.upc.latia_lati.serviceinterfaces.IMedicalDocumentsService;
 
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/medicaldocuments")
 public class MedicalDocumentController {
     private final IMedicalDocumentsService mdS;
     private final ModelMapper modelMapper;
+    private final IHealthProfileService hpS;
 
-    public MedicalDocumentController(IMedicalDocumentsService mdS, ModelMapper modelMapper) {
+    public MedicalDocumentController(IMedicalDocumentsService mdS, ModelMapper modelMapper, IHealthProfileService hpS) {
         this.mdS = mdS;
         this.modelMapper = modelMapper;
+        this.hpS = hpS;
     }
-
     @GetMapping
     public ResponseEntity<List<MedicalDocumentsDTO>> listar() {
-        return ResponseEntity.ok(mdS.list().stream().map(this::toDTO).toList());
-    }
 
+        List<MedicalDocumentsDTO> lista = mdS.list()
+                .stream()
+                .map(act -> modelMapper.map(act, MedicalDocumentsDTO.class))
+                .toList();
+
+        return ResponseEntity.ok(lista);
+    }
     @PostMapping
-    public ResponseEntity<MedicalDocumentsDTO> registrar(@Valid @RequestBody MedicalDocumentsDTO dto) {
-        MedicalDocuments document = toEntity(dto);
-        mdS.insert(document);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
-                .buildAndExpand(document.getIdMedicalDocuments()).toUri();
-        return ResponseEntity.created(location).body(toDTO(document));
-    }
+    public ResponseEntity<MedicalDocumentsDTO> registrar(
+            @Valid @RequestBody MedicalDocumentsDTO dto) {
+        HealthProfile hp = hpS.listId(dto.getIdHealthProfile())
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "No existe el perfil de salud con el id: " + dto.getIdHealthProfile()
+                        )
+                );
+        MedicalDocuments md = modelMapper.map(dto, MedicalDocuments.class);
+        md.setHealthProfile(hp);
+        mdS.insert(md);
 
+        MedicalDocumentsDTO responseDTO =
+                modelMapper.map(md, MedicalDocumentsDTO.class);
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(md.getIdMedicalDocuments())
+                .toUri();
+        return ResponseEntity
+                .created(location)
+                .body(responseDTO);
+    }
     @GetMapping("/{id}")
-    public ResponseEntity<MedicalDocumentsDTO> buscarPorId(@PathVariable Long id) {
-        MedicalDocuments document = mdS.listId(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Documento no disponible"));
-        return ResponseEntity.ok(toDTO(document));
-    }
+    public ResponseEntity<MedicalDocumentsDTO> buscarPorId(
+            @PathVariable Long id) {
 
+        MedicalDocuments md = mdS.listId(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "No existe un documento médico con el id: " + id
+                        )
+                );
+
+        MedicalDocumentsDTO dto = modelMapper.map(md, MedicalDocumentsDTO.class);
+        return ResponseEntity.ok(dto);
+    }
     @PutMapping
-    public ResponseEntity<MedicalDocumentsDTO> actualizar(@Valid @RequestBody MedicalDocumentsDTO dto) {
-        MedicalDocuments document = toEntity(dto);
-        mdS.update(document);
-        return ResponseEntity.ok(toDTO(document));
-    }
+    public ResponseEntity<MedicalDocumentsDTO> actualizar(
+            @Valid @RequestBody MedicalDocumentsDTO dto) {
 
+        Optional<MedicalDocuments> existente = mdS.listId(dto.getIdMedicalDocuments());
+
+        if (existente.isEmpty()) {
+            throw new ResourceNotFoundException(
+                    "No existe un documento médico con el id: " + dto.getIdMedicalDocuments()
+            );
+        }
+
+        Optional<HealthProfile> hp = hpS.listId(dto.getIdHealthProfile());
+
+        if (hp.isEmpty()) {
+            throw new ResourceNotFoundException(
+                    "No existe un perfil de salud con el id: " + dto.getIdHealthProfile()
+            );
+        }
+
+        // 3. Obtener el documento médico existente
+        MedicalDocuments medicalDocuments = existente.get();
+
+        // 4. Actualiza los campos
+        medicalDocuments.setTitle(dto.getTitle());
+        medicalDocuments.setDocumentType(dto.getDocumentType());
+        medicalDocuments.setFileURL(dto.getFileURL());
+        medicalDocuments.setDocumentDate(dto.getDocumentDate());
+
+        // 5. Asignar el Perfil de Salud existente
+        medicalDocuments.setHealthProfile(hp.get());
+
+        // 6. Guardar
+        mdS.update(medicalDocuments);
+
+        // 7. Convertir a DTO
+        MedicalDocumentsDTO responseDTO =
+                modelMapper.map(medicalDocuments, MedicalDocumentsDTO.class);
+
+        return ResponseEntity.ok(responseDTO);
+    }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        mdS.delete(id);
+        MedicalDocuments md = mdS.listId(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "No existe un documento médico con el id: " + id
+                        )
+                );
+        mdS.delete(md.getIdMedicalDocuments());
         return ResponseEntity.noContent().build();
     }
-
     @GetMapping("/fecha")
-    public ResponseEntity<List<MedicalDocumentsDTO>> obtenerPorFecha(@RequestParam LocalDate documentDate) {
-        return ResponseEntity.ok(mdS.buscarDocumentosPorFecha(documentDate).stream().map(this::toDTO).toList());
+    public ResponseEntity<List<MedicalDocumentsDTO>> obtenerPorFecha(@RequestParam("documentDate") LocalDate documentDate) {
+        List<MedicalDocumentsDTO> listad = mdS.buscarDocumentosPorFecha(documentDate)
+                .stream()
+                .map(medicalDocument -> modelMapper.map(medicalDocument, MedicalDocumentsDTO.class))
+                .toList();
+        return ResponseEntity.ok(listad);
     }
-
     @GetMapping("/doc-por-usuario")
-    public ResponseEntity<List<MedicalDocumentsDTO>> obtenerPorUsuario(@RequestParam Long userId) {
-        return ResponseEntity.ok(mdS.buscarDocumentosPorUsuario(userId).stream().map(this::toDTO).toList());
+    public ResponseEntity<List<MedicalDocumentsDTO>> obtenerPorUsuario(@RequestParam("userId") Long userId) {
+        List<MedicalDocumentsDTO> listad = mdS.buscarDocumentosPorUsuario(userId)
+                .stream()
+                .map(medicalDocument -> modelMapper.map(medicalDocument, MedicalDocumentsDTO.class))
+                .toList();
+        return ResponseEntity.ok(listad);
     }
-
+    // Línea de tiempo de documentos de un perfil, filtrada por fechas y tipo
     @GetMapping("/timeline")
-    public ResponseEntity<List<MedicalDocumentsDTO>> findTimeline(@RequestParam Long profileId,
-            @RequestParam LocalDate startDate, @RequestParam LocalDate endDate,
-            @RequestParam(defaultValue = "") String documentType) {
-        return ResponseEntity.ok(mdS.findTimeline(profileId, startDate, endDate, documentType)
-                .stream().map(this::toDTO).toList());
+    public ResponseEntity<List<MedicalDocumentsDTO>> lineaDeTiempo(@RequestParam("profileId") Long profileId,
+                                                                   @RequestParam("startDate") LocalDate startDate,
+                                                                   @RequestParam("endDate") LocalDate endDate,
+                                                                   @RequestParam(value = "documentType", defaultValue = "") String documentType) {
+        List<MedicalDocumentsDTO> listad = mdS.buscarLineaDeTiempo(profileId, startDate, endDate, documentType)
+                .stream()
+                .map(medicalDocument -> modelMapper.map(medicalDocument, MedicalDocumentsDTO.class))
+                .toList();
+        return ResponseEntity.ok(listad);
     }
-
+    // Reporte: cantidad de documentos por mes de un perfil
     @GetMapping("/report/monthly")
-    public ResponseEntity<List<MonthlyDocumentCountDTO>> countByMonth(@RequestParam Long profileId,
-            @RequestParam LocalDate startDate, @RequestParam LocalDate endDate,
-            @RequestParam(defaultValue = "") String documentType) {
-        return ResponseEntity.ok(mdS.countByMonth(profileId, startDate, endDate, documentType));
-    }
-
-    private MedicalDocumentsDTO toDTO(MedicalDocuments document) {
-        return modelMapper.map(document, MedicalDocumentsDTO.class);
-    }
-
-    private MedicalDocuments toEntity(MedicalDocumentsDTO dto) {
-        MedicalDocuments document = modelMapper.map(dto, MedicalDocuments.class);
-        HealthProfile profile = new HealthProfile();
-        profile.setIdHealthProfile(dto.getIdHealthProfile());
-        document.setHealthProfile(profile);
-        return document;
+    public ResponseEntity<List<MonthlyDocumentCountDTO>> reporteMensual(@RequestParam("profileId") Long profileId,
+                                                                        @RequestParam("startDate") LocalDate startDate,
+                                                                        @RequestParam("endDate") LocalDate endDate,
+                                                                        @RequestParam(value = "documentType", defaultValue = "") String documentType) {
+        return ResponseEntity.ok(mdS.contarPorMes(profileId, startDate, endDate, documentType));
     }
 }
