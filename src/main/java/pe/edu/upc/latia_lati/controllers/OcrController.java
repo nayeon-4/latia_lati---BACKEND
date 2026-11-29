@@ -18,7 +18,7 @@ public class OcrController {
         this.oS = oS;
     }
 
-    // API externa: leer el texto de un documento (imagen o PDF de hasta 1 MB)
+    // API externa: leer el texto de un documento (imagen o PDF de hasta 1 MB; el front comprime las fotos grandes)
     @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE', 'USER')")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<OcrResponseDTO> leer(@RequestParam("file") MultipartFile file) {
@@ -29,6 +29,11 @@ public class OcrController {
         String tipo = file.getContentType();
         if (tipo == null || !(tipo.startsWith("image/") || tipo.equals("application/pdf"))) {
             throw new BusinessRuleException("Solo se aceptan imágenes o PDF");
+        }
+
+        // La API gratuita de OCR.space acepta archivos de hasta 1 MB (el front comprime las fotos antes de enviarlas)
+        if (file.getSize() > 1024 * 1024) {
+            throw new BusinessRuleException("El archivo pesa más de 1 MB. Usa una foto o un PDF más liviano");
         }
 
         String texto = oS.leerTexto(file);

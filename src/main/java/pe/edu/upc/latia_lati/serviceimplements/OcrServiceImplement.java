@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.multipart.MultipartFile;
 import pe.edu.upc.latia_lati.exceptions.BusinessRuleException;
@@ -27,7 +29,7 @@ public class OcrServiceImplement implements IOcrService {
         // Con tiempos máximos para que la app no se quede esperando si el servicio externo no responde
         SimpleClientHttpRequestFactory fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(10_000);
-        fabrica.setReadTimeout(30_000);
+        fabrica.setReadTimeout(60_000);
         // Buffering: manda el tamaño del archivo (Content-Length) en vez de enviarlo por partes
         this.restClient = RestClient.builder().requestFactory(new BufferingClientHttpRequestFactory(fabrica)).build();
     }
@@ -65,8 +67,18 @@ public class OcrServiceImplement implements IOcrService {
                     .body(cuerpo)
                     .retrieve()
                     .body(Map.class);
+        } catch (HttpStatusCodeException e) {
+            // El servicio respondió con error: 403 suele ser clave inválida o límite de uso de la clave de prueba
+            if (e.getStatusCode().value() == 403) {
+                throw new BusinessRuleException(
+                        "El servicio de OCR rechazó la clave o se alcanzó su límite de uso. Configura OCR_API_KEY con una clave propia");
+            }
+            throw new BusinessRuleException("El servicio de OCR respondió con error " + e.getStatusCode().value()
+                    + ": " + e.getResponseBodyAsString());
+        } catch (ResourceAccessException e) {
+            throw new BusinessRuleException("El servicio de OCR tardó demasiado o no está disponible, intenta de nuevo");
         } catch (RestClientException e) {
-            throw new BusinessRuleException("No se pudo conectar con el servicio de OCR, intenta de nuevo");
+            throw new BusinessRuleException("No se pudo leer la respuesta del servicio de OCR");
         }
 
         if (respuesta == null) {
