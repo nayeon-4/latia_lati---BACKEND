@@ -12,8 +12,9 @@ import java.util.List;
 
 @Repository
 public interface IMedicalDocumentsRepository extends JpaRepository<MedicalDocuments, Long> {
-    List<MedicalDocuments> findByHealthProfileIn(List<HealthProfile> healthProfiles);
     public List<MedicalDocuments> findByDocumentDate(LocalDate documentDate);
+    List<MedicalDocuments> findByHealthProfile_IdHealthProfileOrderByDocumentDateDesc(Long profileId);
+
     @Query(value = """
     SELECT md.*
     FROM medical_documents md

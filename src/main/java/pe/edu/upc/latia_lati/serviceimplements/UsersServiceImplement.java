@@ -1,5 +1,9 @@
 package pe.edu.upc.latia_lati.serviceimplements;
 
+import org.springframework.transaction.annotation.Transactional;
+import pe.edu.upc.latia_lati.exceptions.BusinessRuleException;
+import pe.edu.upc.latia_lati.exceptions.ResourceNotFoundException;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -41,4 +45,33 @@ public class UsersServiceImplement implements IUsersService {
     public Optional<Users> listId(Long id) {
         return uR.findById(id);
     }
+
+    @Override
+    public Optional<Users> findByEmail(String email) {
+        return uR.findByEmail(email);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Users> obtenerPorEstado(Boolean active) {
+        if (active == null) {
+            throw new BusinessRuleException("El parámetro active es obligatorio: usa true o false");
+        }
+        List<Users> resultado = uR.findByActiveOrderByIdUserAsc(active);
+        if (resultado.isEmpty()) {
+            throw new ResourceNotFoundException("No hay usuarios con active=" + active);
+        }
+        return resultado;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Object[]> cantidadPerfilesPorUsuario() {
+        List<Object[]> resultado = uR.getTotalHealthProfilesByUser();
+        if (resultado.isEmpty()) {
+            throw new ResourceNotFoundException("No hay usuarios para el reporte de perfiles");
+        }
+        return resultado;
+    }
+
 }

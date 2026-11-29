@@ -1,9 +1,13 @@
 package pe.edu.upc.latia_lati.controllers;
 
+import io.swagger.v3.oas.annotations.Operation;
+import pe.edu.upc.latia_lati.dtos.CountHealthProfilesByUserDTO;
+
 import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
@@ -38,7 +42,7 @@ public class UsersController {
 
         return ResponseEntity.ok(lista);
     }
-    @PostMapping
+    @PostMapping("/registro")
     public ResponseEntity<UsersResponseDTO> registrar(
             @Valid @RequestBody UsersRequestDTO request) {
 
@@ -114,4 +118,45 @@ public class UsersController {
         uS.delete(u.getIdUser());
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/buscar-por-email")
+    @Operation(summary = "Buscar usuario por correo electrónico")
+    public ResponseEntity<UsersResponseDTO> buscarPorEmail(@RequestParam String email) {
+        Users user = uS.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("No existe un usuario con el correo: " + email));
+
+        UsersResponseDTO dto = modelMapper.map(user, UsersResponseDTO.class);
+        return ResponseEntity.ok(dto);
+    }
+
+    @GetMapping("/consulta-simple")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ADMIN')")
+    @Operation(summary = "Consulta simple: usuarios por estado", description = "Requiere ADMIN. Parámetro active=true o false.")
+    public ResponseEntity<List<UsersResponseDTO>> buscarPorEstado(@RequestParam Boolean active) {
+        List<UsersResponseDTO> lista = uS.obtenerPorEstado(active)
+                .stream()
+                .map(user -> modelMapper.map(user, UsersResponseDTO.class))
+                .toList();
+        return ResponseEntity.ok(lista);
+    }
+
+    @GetMapping("/consulta-nativa")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ADMIN')")
+    @Operation(summary = "Consulta nativa: total de perfiles por usuario", description = "Requiere ADMIN. SQL con LEFT JOIN y COUNT; incluye usuarios con cero perfiles.")
+    public ResponseEntity<List<CountHealthProfilesByUserDTO>> cantidadPerfilesPorUsuario() {
+        List<CountHealthProfilesByUserDTO> lista = uS.cantidadPerfilesPorUsuario()
+                .stream()
+                .map(resultado -> {
+                    CountHealthProfilesByUserDTO dto = new CountHealthProfilesByUserDTO();
+                    dto.setIdUser(((Number) resultado[0]).longValue());
+                    dto.setFirstName((String) resultado[1]);
+                    dto.setLastName((String) resultado[2]);
+                    dto.setUsername((String) resultado[3]);
+                    dto.setTotalProfiles(((Number) resultado[4]).longValue());
+                    return dto;
+                })
+                .toList();
+        return ResponseEntity.ok(lista);
+    }
+
 }

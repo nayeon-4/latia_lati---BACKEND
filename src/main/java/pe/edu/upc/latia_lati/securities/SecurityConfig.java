@@ -6,7 +6,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -14,6 +14,11 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 @EnableMethodSecurity
@@ -24,14 +29,15 @@ public class SecurityConfig {
         this.userDetailsService = userDetailsService;
     }
 
+    // 1. Codificación de contraseñas
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // 2. Proveedor de autenticación
     @Bean
     public AuthenticationProvider authenticationProvider() {
-
         DaoAuthenticationProvider provider =
                 new DaoAuthenticationProvider(userDetailsService);
 
@@ -40,20 +46,66 @@ public class SecurityConfig {
         return provider;
     }
 
+    // 3. Un solo AuthenticationManager
     @Bean
     public AuthenticationManager authenticationManager(
-            org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration configuration)
-            throws Exception {
-
+            AuthenticationConfiguration configuration) throws Exception {
         return configuration.getAuthenticationManager();
     }
 
+    // 4. Configuración global de CORS
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        configuration.setAllowedOrigins(
+                List.of("http://localhost:4200",
+                       "https://latia-lati-front.onrender.com",
+                       "https://latia.click",
+                        "https://www.latia.click")
+        );
+
+        configuration.setAllowedMethods(
+                List.of(
+                        "GET", "POST", "PUT",
+                        "DELETE", "PATCH", "OPTIONS"
+                )
+        );
+
+        configuration.setAllowedHeaders(
+                List.of(
+                        "Authorization",
+                        "Content-Type",
+                        "Accept"
+                )
+        );
+
+        configuration.setExposedHeaders(
+                List.of("Authorization")
+        );
+
+        // Para JWT enviado en la cabecera Authorization
+        configuration.setAllowCredentials(false);
+
+        configuration.setMaxAge(3600L);
+
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration("/**", configuration);
+
+        return source;
+    }
+
+    // 5. Configuración principal de Spring Security
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {
 
         http
-                .cors(Customizer.withDefaults())
+                .cors(cors ->
+                        cors.configurationSource(corsConfigurationSource())
+                )
 
                 .csrf(csrf -> csrf.disable())
 
@@ -63,27 +115,42 @@ public class SecurityConfig {
                         )
                 )
 
+                .authenticationProvider(authenticationProvider())
+
                 .authorizeHttpRequests(auth -> auth
 
-                        // Login público
-                        .requestMatchers("/login").permitAll()
-                        .requestMatchers("/api/users").permitAll()
-
-                        // Swagger
+                        // Permite las solicitudes previas de CORS
                         .requestMatchers(
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
-                                "/v3/api-docs/**"
+                                HttpMethod.OPTIONS, "/**"
                         ).permitAll()
 
-                        // CORS
-                        .requestMatchers(HttpMethod.OPTIONS, "/**")
-                        .permitAll()
+                        // Inicio de sesión público
+                        .requestMatchers(
+                                HttpMethod.POST, "/login" ).permitAll()
+                                // Registro y recuperación/cambio de contraseña
+                        .requestMatchers(HttpMethod.POST, "/api/users/registro").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/users/buscar-por-email").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/users").permitAll()
 
-                        // Todo lo demás requiere autenticación
+                        .requestMatchers("/apis/clinicalrecords", "/apis/clinicalrecords/**").permitAll()
+//                        .requestMatchers("/api/emergencycontacts", "/api/emergencycontacts/**").permitAll()
+//                        .requestMatchers("/api/familyrelationships", "/api/familyrelationships/**").permitAll()
+                        .requestMatchers("/error").permitAll()
+
+                        // Swagger / OpenAPI
+                        .requestMatchers(
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs",
+                                "/v3/api-docs/**",
+                                "/v3/api-docs.yaml"
+                        ).permitAll()
+
+                        // Los demás endpoints requieren autenticación
                         .anyRequest().authenticated()
                 )
 
+                // Validación de JWT
                 .oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(jwt ->
                                 jwt.jwtAuthenticationConverter(
