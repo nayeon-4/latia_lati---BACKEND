@@ -129,12 +129,7 @@ public class SecurityConfig {
                                 HttpMethod.POST, "/login" ).permitAll()
                                 // Registro y recuperación/cambio de contraseña
                         .requestMatchers(HttpMethod.POST, "/api/users/registro").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/users/buscar-por-email").permitAll()
-                        .requestMatchers(HttpMethod.PUT, "/api/users").permitAll()
 
-                        .requestMatchers("/apis/clinicalrecords", "/apis/clinicalrecords/**").permitAll()
-//                        .requestMatchers("/api/emergencycontacts", "/api/emergencycontacts/**").permitAll()
-//                        .requestMatchers("/api/familyrelationships", "/api/familyrelationships/**").permitAll()
                         .requestMatchers("/error").permitAll()
 
                         // Swagger / OpenAPI

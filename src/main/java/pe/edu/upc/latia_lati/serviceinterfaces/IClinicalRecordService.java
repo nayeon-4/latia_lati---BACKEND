@@ -13,4 +13,5 @@ public interface IClinicalRecordService {
     public Optional<ClinicalRecord> listId(Long id);
     public List<ClinicalRecord> obtenerPorTipo(String tipo);
     public List<Object[]> cantidadPorCondicionMedica();
+    public List<Object[]> conteoPorTipoDeHistoria();
 }

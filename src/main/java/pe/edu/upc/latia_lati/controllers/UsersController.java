@@ -36,6 +36,7 @@ public class UsersController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN' , 'DOCTOR')")
     public ResponseEntity<List<UsersResponseDTO>> listar() {
 
         List<UsersResponseDTO> lista = uS.list()
@@ -58,7 +59,7 @@ public class UsersController {
         uS.insert(u);
 
         Role rol = new Role();
-        rol.setRol("ROLE_USER");
+        rol.setRol("ROLE_PACIENTE");
         rol.setUser(u);
         rS.insert(rol);
 
@@ -76,6 +77,7 @@ public class UsersController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN' , 'DOCTOR', 'PACIENTE')")
     public ResponseEntity<UsersResponseDTO> buscarPorId(
             @PathVariable Long id) {
 
@@ -92,6 +94,7 @@ public class UsersController {
     }
 
     @PutMapping
+    @PreAuthorize("hasAnyRole('ADMIN' , 'DOCTOR', 'PACIENTE')")
     public ResponseEntity<UsersResponseDTO> actualizar(
             @Valid @RequestBody UsersRequestDTO request) {
 
@@ -120,6 +123,7 @@ public class UsersController {
         return ResponseEntity.ok(responseDTO);
     }
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         Users u = uS.listId(id)
                 .orElseThrow(() ->
@@ -132,6 +136,7 @@ public class UsersController {
     }
 
     @GetMapping("/buscar-por-email")
+    @PreAuthorize("hasAnyRole('ADMIN' , 'DOCTOR', 'PACIENTE')")
     @Operation(summary = "Buscar usuario por correo electrónico")
     public ResponseEntity<UsersResponseDTO> buscarPorEmail(@RequestParam String email) {
         Users user = uS.findByEmail(email)

@@ -3,6 +3,7 @@ package pe.edu.upc.latia_lati.controllers;
 import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pe.edu.upc.latia_lati.dtos.MedicalConditionDTO;
@@ -25,6 +26,7 @@ public class MedicalConditionController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN' , 'DOCTOR', 'PACIENTE')")
     public ResponseEntity<List<MedicalConditionDTO>> listar() {
 
         List<MedicalConditionDTO> lista = mcS.list()
@@ -35,6 +37,7 @@ public class MedicalConditionController {
         return ResponseEntity.ok(lista);
     }
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN' , 'DOCTOR')")
     public ResponseEntity<MedicalConditionDTO> registrar(
             @Valid @RequestBody MedicalConditionDTO dto) {
 
@@ -57,6 +60,7 @@ public class MedicalConditionController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN' , 'DOCTOR', 'PACIENTE')")
     public ResponseEntity<MedicalConditionDTO> buscarPorId(
             @PathVariable Long id) {
 
@@ -73,6 +77,7 @@ public class MedicalConditionController {
     }
 
     @PutMapping
+    @PreAuthorize("hasAnyRole('ADMIN' , 'DOCTOR')")
     public ResponseEntity<MedicalConditionDTO> actualizar(
             @Valid @RequestBody MedicalConditionDTO dto) {
 
@@ -93,6 +98,7 @@ public class MedicalConditionController {
         return ResponseEntity.ok(responseDTO);
     }
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN' , 'DOCTOR')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         MedicalCondition mc = mcS.listId(id)
                 .orElseThrow(() ->
