@@ -33,7 +33,7 @@ public class EmergencyContactController {
     }
 
     // HU12: Listar contactos de emergencia
-    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE')")
     @GetMapping
     public ResponseEntity<List<EmergencyContactDTO>> listar() {
 
@@ -53,7 +53,7 @@ public class EmergencyContactController {
     }
 
     // HU11: Crear contacto de emergencia
-    @PreAuthorize("hasAnyRole('ADMIN', 'PACIENTE', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PACIENTE')")
     @PostMapping
     public ResponseEntity<EmergencyContactDTO> registrar(
             @Valid @RequestBody EmergencyContactDTO dto) {
@@ -89,7 +89,7 @@ public class EmergencyContactController {
     }
 
     // HU13: Encontrar contacto de emergencia por Id
-    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE')")
     @GetMapping("/{id}")
     public ResponseEntity<EmergencyContactDTO> buscarPorId(
             @PathVariable Long id) {
@@ -104,7 +104,7 @@ public class EmergencyContactController {
     }
 
     // HU14: Actualizar contacto de emergencia por Id
-    @PreAuthorize("hasAnyRole('ADMIN', 'PACIENTE', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PACIENTE')")
     @PutMapping("/{id}")
     public ResponseEntity<EmergencyContactDTO> actualizar(
             @PathVariable Long id,
@@ -138,7 +138,7 @@ public class EmergencyContactController {
     }
 
     // HU15: Borrar contacto de emergencia por Id
-    @PreAuthorize("hasAnyRole('ADMIN', 'PACIENTE', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PACIENTE')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(
             @PathVariable Long id) {
@@ -156,7 +156,7 @@ public class EmergencyContactController {
     }
 
     // HU68: Listar contactos de emergencia principales (reporte simple)
-    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE')")
     @GetMapping("/principales")
     public ResponseEntity<List<EmergencyContactDTO>> listarPrincipales() {
 
@@ -170,7 +170,7 @@ public class EmergencyContactController {
     }
 
     // HU69: Ficha de emergencia por perfil de salud (reporte con JOIN)
-    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE')")
     @GetMapping("/fichas")
     public ResponseEntity<List<EmergencyCardDTO>> fichaEmergencia() {
 
@@ -191,7 +191,7 @@ public class EmergencyContactController {
     }
 
     // Reporte con gráfico: cantidad de contactos por parentesco
-    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE')")
     @GetMapping("/reporte/parentescos")
     public ResponseEntity<List<CountEmergencyContactsByRelationshipDTO>> cantidadPorParentesco() {
 
@@ -209,7 +209,7 @@ public class EmergencyContactController {
     }
 
     // Reporte con gráfico: contactos principales y secundarios por perfil de salud
-    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE', 'USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PACIENTE')")
     @GetMapping("/reporte/perfiles")
     public ResponseEntity<List<CountEmergencyContactsByProfileDTO>> cantidadPorPerfil() {
 
