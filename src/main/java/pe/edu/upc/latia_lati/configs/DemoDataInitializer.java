@@ -142,7 +142,8 @@ public class DemoDataInitializer implements CommandLineRunner {
             user.setActive(true);
 
             Role role = new Role();
-            role.setRol(i == 0 ? "ROLE_ADMIN" : "ROLE_USER");
+            // Usuario 1 (valeria.quiroz) ADMIN, usuario 3 (camila.herrera) DOCTOR y el resto PACIENTE
+            role.setRol(i == 0 ? "ROLE_ADMIN" : i == 2 ? "ROLE_DOCTOR" : "ROLE_PACIENTE");
             role.setUser(user);
             user.getRoles().add(role);
 
