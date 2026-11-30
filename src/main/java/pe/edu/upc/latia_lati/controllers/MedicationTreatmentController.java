@@ -1,5 +1,7 @@
 package pe.edu.upc.latia_lati.controllers;
 
+import pe.edu.upc.latia_lati.dtos.CountTreatmentsByRouteDTO;
+import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
@@ -111,5 +113,21 @@ public class MedicationTreatmentController {
         dto.setIdClinicalRecord(treatment.getClinicalRecord().getIdClinicalRecord());
         dto.setIdMedication(treatment.getMedication().getIdMedications());
         return dto;
+    }
+
+    // Reporte con gráfico: cantidad de tratamientos por vía de administración
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR')")
+    @GetMapping("/reporte/vias")
+    public ResponseEntity<List<CountTreatmentsByRouteDTO>> cantidadPorVia() {
+        List<CountTreatmentsByRouteDTO> lista = treatmentService.cantidadPorVia()
+                .stream()
+                .map(resultado -> {
+                    CountTreatmentsByRouteDTO dto = new CountTreatmentsByRouteDTO();
+                    dto.setAdministrationRoute((String) resultado[0]);
+                    dto.setTotal(((Number) resultado[1]).intValue());
+                    return dto;
+                })
+                .toList();
+        return ResponseEntity.ok(lista);
     }
 }

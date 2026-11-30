@@ -1,5 +1,7 @@
 package pe.edu.upc.latia_lati.controllers;
 
+import pe.edu.upc.latia_lati.dtos.CountExamResultsByParameterDTO;
+import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
@@ -107,5 +109,21 @@ public class ExamResultController {
         dto.setIdExamResult(examResult.getId());
         dto.setIdClinicalRecord(examResult.getClinicalRecord().getIdClinicalRecord());
         return dto;
+    }
+
+    // Reporte con gráfico: cantidad de resultados de examen por parámetro
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR')")
+    @GetMapping("/reporte/parametros")
+    public ResponseEntity<List<CountExamResultsByParameterDTO>> cantidadPorParametro() {
+        List<CountExamResultsByParameterDTO> lista = examResultService.cantidadPorParametro()
+                .stream()
+                .map(resultado -> {
+                    CountExamResultsByParameterDTO dto = new CountExamResultsByParameterDTO();
+                    dto.setParameterName((String) resultado[0]);
+                    dto.setTotal(((Number) resultado[1]).intValue());
+                    return dto;
+                })
+                .toList();
+        return ResponseEntity.ok(lista);
     }
 }

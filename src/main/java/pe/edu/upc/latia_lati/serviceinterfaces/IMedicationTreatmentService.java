@@ -11,4 +11,5 @@ public interface IMedicationTreatmentService {
     void update(MedicationTreatment treatment);
     void delete(Long id);
     Optional<MedicationTreatment> listId(Long id);
+    List<Object[]> cantidadPorVia();
 }
