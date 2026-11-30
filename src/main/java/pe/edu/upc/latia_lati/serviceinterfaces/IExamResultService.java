@@ -12,4 +12,5 @@ public interface IExamResultService {
     void delete(Long id);
     Optional<ExamResult> listId(Long id);
     List<ExamResult> listarPorHistoriaClinica(Long clinicalRecordId);
+    List<Object[]> cantidadPorParametro();
 }

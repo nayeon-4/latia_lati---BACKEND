@@ -45,4 +45,9 @@ public class ExamResultServiceImplement implements IExamResultService {
     public List<ExamResult> listarPorHistoriaClinica(Long clinicalRecordId) {
         return examResultRepository.findByClinicalRecord_IdClinicalRecord(clinicalRecordId);
     }
+
+    @Override
+    public List<Object[]> cantidadPorParametro() {
+        return examResultRepository.cantidadPorParametro();
+    }
 }

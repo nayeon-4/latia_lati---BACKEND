@@ -40,4 +40,9 @@ public class MedicationTreatmentServiceImplement implements IMedicationTreatment
     public Optional<MedicationTreatment> listId(Long id) {
         return treatmentRepository.findById(id);
     }
+
+    @Override
+    public List<Object[]> cantidadPorVia() {
+        return treatmentRepository.cantidadPorVia();
+    }
 }
