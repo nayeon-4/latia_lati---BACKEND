@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import pe.edu.upc.latia_lati.dtos.MedicalDocumentsDTO;
+import pe.edu.upc.latia_lati.dtos.MonthlyDocumentCountDTO;
 import pe.edu.upc.latia_lati.entities.HealthProfile;
 import pe.edu.upc.latia_lati.entities.MedicalDocuments;
 import pe.edu.upc.latia_lati.exceptions.ResourceNotFoundException;
@@ -144,5 +145,25 @@ public class MedicalDocumentController {
                 .map(medicalDocument -> modelMapper.map(medicalDocument, MedicalDocumentsDTO.class))
                 .toList();
         return ResponseEntity.ok(listad);
+    }
+    // Línea de tiempo de documentos de un perfil, filtrada por fechas y tipo
+    @GetMapping("/timeline")
+    public ResponseEntity<List<MedicalDocumentsDTO>> lineaDeTiempo(@RequestParam("profileId") Long profileId,
+                                                                   @RequestParam("startDate") LocalDate startDate,
+                                                                   @RequestParam("endDate") LocalDate endDate,
+                                                                   @RequestParam(value = "documentType", defaultValue = "") String documentType) {
+        List<MedicalDocumentsDTO> listad = mdS.buscarLineaDeTiempo(profileId, startDate, endDate, documentType)
+                .stream()
+                .map(medicalDocument -> modelMapper.map(medicalDocument, MedicalDocumentsDTO.class))
+                .toList();
+        return ResponseEntity.ok(listad);
+    }
+    // Reporte: cantidad de documentos por mes de un perfil
+    @GetMapping("/report/monthly")
+    public ResponseEntity<List<MonthlyDocumentCountDTO>> reporteMensual(@RequestParam("profileId") Long profileId,
+                                                                        @RequestParam("startDate") LocalDate startDate,
+                                                                        @RequestParam("endDate") LocalDate endDate,
+                                                                        @RequestParam(value = "documentType", defaultValue = "") String documentType) {
+        return ResponseEntity.ok(mdS.contarPorMes(profileId, startDate, endDate, documentType));
     }
 }
